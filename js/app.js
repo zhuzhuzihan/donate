@@ -27,6 +27,34 @@ const developers = [
 
 const container = document.getElementById("developers");
 
+/* 主题：auto(跟随系统) -> light -> dark 循环，记忆在 localStorage */
+const THEME_KEY = "theme";
+const THEME_LABELS = { auto: "主题：自动", light: "主题：浅色", dark: "主题：深色" };
+
+function getTheme() {
+  const t = localStorage.getItem(THEME_KEY);
+  return THEME_LABELS[t] ? t : "auto";
+}
+
+function applyTheme() {
+  const t = getTheme();
+  if (t === "auto") {
+    delete document.documentElement.dataset.theme;
+  } else {
+    document.documentElement.dataset.theme = t;
+  }
+  document.getElementById("theme-toggle").textContent = THEME_LABELS[t];
+}
+
+function cycleTheme() {
+  const order = ["auto", "light", "dark"];
+  const next = order[(order.indexOf(getTheme()) + 1) % order.length];
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme();
+}
+
+applyTheme();
+
 function render() {
   container.innerHTML = developers
     .map(
