@@ -20,13 +20,12 @@ donation-page/
 ├── js/app.js           # 开发者数据 + 渲染逻辑
 └── assets/
     ├── developers/     # 开发者头像
-    └── qrcode/         # 收款二维码
-        ├── dev1/
-        │   ├── wechat.png   # 微信收款码
-        │   └── alipay.png   # 支付宝收款码
-        └── dev2/
-            ├── wechat.png
-            └── alipay.png
+    │   ├── coolzyd.jpg
+    │   └── mczihan.jpg
+    └── qrcode/         # 收款二维码（以开发者 ID 命名目录）
+        └── coolzyd/
+            ├── wechat.png   # 微信收款码
+            └── alipay.jpg   # 支付宝收款码
 ```
 
 ## 如何添加新开发者
@@ -35,23 +34,26 @@ donation-page/
 
 ```js
 {
-  name: "开发者三",
+  name: "新开发者ID",
   role: "贡献者",
-  avatar: "assets/developers/dev3.png",
+  avatar: "assets/developers/xxx.png",
   qrcode: {
-    wechat: "assets/qrcode/dev3/wechat.png",
-    alipay: "assets/qrcode/dev3/alipay.png",
+    wechat: "assets/qrcode/xxx/wechat.png",
+    alipay: "assets/qrcode/xxx/alipay.jpg",
   },
   crypto: [
-    { chain: "BTC", address: "你的BTC地址" },
-    { chain: "ETH", address: "你的ETH地址" },
+    { chain: "USDT (BEP20)", address: "你的地址" },
   ],
 },
 ```
 
-然后把二维码图片放到 `assets/qrcode/devN/` 下（命名 `wechat.png`、`alipay.png`），头像放到 `assets/developers/` 即可，无需改动其他代码。
+然后把二维码图片放到 `assets/qrcode/<开发者ID>/` 下，头像放到 `assets/developers/` 即可。`qrcode` 或 `crypto` 留空（`{}` / `[]`）时对应板块会自动隐藏。
+
+## 当前状态
+
+- **coolzyd**：微信 / 支付宝收款码 + USDT (BEP20) 地址 ✅
+- **mczihan**：仅有头像，收款码与加密货币地址待补充
 
 ## TODO
 
-- [ ] 替换真实二维码与钱包地址（当前为占位符）
-- [ ] 添加开发者头像
+- [ ] 添加 mczihan 的收款二维码与钱包地址

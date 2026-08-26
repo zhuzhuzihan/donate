@@ -1,35 +1,27 @@
 /**
  * 开发者配置
  * 添加新开发者时，复制一个对象并修改即可。
- * qrcode 路径对应 assets/qrcode/<dir>/ 下的图片文件名。
+ * qrcode / crypto 留空 {} [] 时对应板块自动隐藏。
  */
 const developers = [
   {
-    name: "开发者一",
-    role: "核心开发",
-    avatar: "assets/developers/dev1.png",
+    name: "coolzyd",
+    role: "",
+    avatar: "assets/developers/coolzyd.jpg",
     qrcode: {
-      wechat: "assets/qrcode/dev1/wechat.png",
-      alipay: "assets/qrcode/dev1/alipay.png",
+      wechat: "assets/qrcode/coolzyd/wechat.png",
+      alipay: "assets/qrcode/coolzyd/alipay.jpg",
     },
     crypto: [
-      { chain: "BTC", address: "bc1qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
-      { chain: "ETH", address: "0x0000000000000000000000000000000000000000" },
-      { chain: "USDT (TRC20)", address: "TXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
+      { chain: "USDT (BEP20)", address: "0xe2943E82Fcc268dDFa87F3D50Ab5330235b87a3D" },
     ],
   },
   {
-    name: "开发者二",
-    role: "维护者",
-    avatar: "assets/developers/dev2.png",
-    qrcode: {
-      wechat: "assets/qrcode/dev2/wechat.png",
-      alipay: "assets/qrcode/dev2/alipay.png",
-    },
-    crypto: [
-      { chain: "BTC", address: "bc1qyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy" },
-      { chain: "ETH", address: "0x1111111111111111111111111111111111111111" },
-    ],
+    name: "mczihan",
+    role: "",
+    avatar: "assets/developers/mczihan.jpg",
+    qrcode: {},
+    crypto: [],
   },
 ];
 
@@ -45,20 +37,24 @@ function render() {
              onerror="this.src='https://api.dicebear.com/9.x/identicon/svg?seed=${i}'" />
         <div>
           <h2>${dev.name}</h2>
-          <span class="role">${dev.role}</span>
-        </div>
-      </div>
-
-      <div class="section">
-        <h3>扫码捐赠</h3>
-        <div class="qr-buttons">
-          <button class="btn wechat" onclick="showQr(${i}, 'wechat')">微信支付</button>
-          <button class="btn alipay" onclick="showQr(${i}, 'alipay')">支付宝</button>
+          ${dev.role ? `<span class="role">${dev.role}</span>` : ""}
         </div>
       </div>
 
       ${
-        dev.crypto.length
+        Object.keys(dev.qrcode || {}).length
+          ? `<div class="section">
+              <h3>扫码捐赠</h3>
+              <div class="qr-buttons">
+                ${dev.qrcode.wechat ? `<button class="btn wechat" onclick="showQr(${i}, 'wechat')">微信支付</button>` : ""}
+                ${dev.qrcode.alipay ? `<button class="btn alipay" onclick="showQr(${i}, 'alipay')">支付宝</button>` : ""}
+              </div>
+            </div>`
+          : ""
+      }
+
+      ${
+        dev.crypto && dev.crypto.length
           ? `<div class="section">
               <h3>加密货币转账</h3>
               ${dev.crypto
@@ -81,8 +77,8 @@ function render() {
 
 function showQr(index, type) {
   const dev = developers[index];
-  document.getElementById("modal-title").textContent =
-    `${dev.name} - ${type === "wechat" ? "微信支付" : "支付宝"}`;
+  const label = type === "wechat" ? "微信支付" : "支付宝";
+  document.getElementById("modal-title").textContent = `${dev.name} - ${label}`;
   document.getElementById("modal-img").src = dev.qrcode[type];
   document.getElementById("modal-tip").textContent =
     type === "wechat" ? "请使用微信扫一扫" : "请使用支付宝扫一扫";
