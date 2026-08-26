@@ -1,0 +1,7 @@
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+
+# 二维码可能含隐私信息，如需提交请删除下面两行
+# assets/qrcode/*

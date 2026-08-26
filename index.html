@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>捐赠支持 | Donate</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>感谢支持 ❤ 捐赠页面</h1>
+    <p class="subtitle">如果我们的项目对你有帮助，欢迎请开发者喝杯咖啡</p>
+  </header>
+
+  <main id="developers" class="container">
+    <!-- 开发者卡片由 js/app.js 动态渲染 -->
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 Donation Page · 感谢每一份支持</p>
+  </footer>
+
+  <!-- 弹窗：显示二维码 -->
+  <div id="qr-modal" class="modal hidden">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <h2 id="modal-title"></h2>
+      <img id="modal-img" src="" alt="二维码" />
+      <p id="modal-tip"></p>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
