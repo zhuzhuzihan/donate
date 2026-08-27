@@ -21,7 +21,20 @@ const developers = [
     role: "",
     avatar: "assets/developers/mczihan.jpg",
     qrcode: {},
-    crypto: [],
+    crypto: [
+      {
+        chain: "USDT (BEP20 / ERC20 / Plasma)",
+        address: "0x0e3eb291bf3371477d298ee6385c04462b98a08c",
+      },
+      {
+        chain: "ETH (ERC20)",
+        address: "0x0e3eb291bf3371477d298ee6385c04462b98a08c",
+      },
+      {
+        chain: "BTC",
+        address: "1M2bjF2E6njrqkH6zqJPjaZ3nSd14thAZG",
+      },
+    ],
   },
 ];
 

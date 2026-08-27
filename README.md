@@ -54,8 +54,8 @@ donation-page/
 ## 当前状态
 
 - **coolzyd**：微信 / 支付宝收款码 + USDT (BEP20) 地址 ✅
-- **mczihan**：仅有头像，收款码与加密货币地址待补充
+- **mczihan**：USDT (BEP20 / ERC20 / Plasma)、ETH (ERC20) 与 BTC 地址 ✅
 
 ## TODO
 
-- [ ] 添加 mczihan 的收款二维码与钱包地址
+- [ ] 添加 mczihan 的微信 / 支付宝收款二维码
