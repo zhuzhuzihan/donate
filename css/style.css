@@ -142,9 +142,14 @@ body {
 .alipay { background: var(--alipay); }
 
 .crypto-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "chain copy"
+    "address copy";
   align-items: center;
-  gap: 8px;
+  column-gap: 12px;
+  row-gap: 4px;
   background: var(--bg);
   border-radius: 8px;
   padding: 10px 12px;
@@ -152,21 +157,25 @@ body {
 }
 
 .chain {
-  flex-shrink: 0;
+  grid-area: chain;
+  min-width: 0;
   font-size: 13px;
   font-weight: 600;
   color: var(--primary);
-  min-width: 90px;
 }
 
 .address {
-  flex: 1;
+  grid-area: address;
+  min-width: 0;
   font-size: 12px;
   word-break: break-all;
+  line-height: 1.45;
 }
 
 .copy {
-  flex-shrink: 0;
+  grid-area: copy;
+  width: auto;
+  min-width: 52px;
   padding: 6px 12px;
   background: var(--text);
   color: var(--card-bg);
