@@ -13,6 +13,18 @@ python3 -m http.server 8000
 # 访问 http://localhost:8000
 ```
 
+## 嵌入模式
+
+支持通过 iframe 嵌入其他页面：
+
+```html
+<iframe src="https://myweb.mczihan.link/donate/?embed=1&theme=light" title="支持开发者捐赠"></iframe>
+```
+
+- `embed=1`：隐藏独立页面的头部、主题按钮和页脚。
+- `theme=light|dark`：指定嵌入主题；未指定时跟随本地主题设置。
+- 页面会通过 `postMessage` 发送 `donate-resize`，宿主页面可据此自动调整 iframe 高度。
+
 ## 目录结构
 
 ```

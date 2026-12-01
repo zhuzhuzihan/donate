@@ -1,12 +1,7 @@
-/**
- * 开发者配置
- * 添加新开发者时，复制一个对象并修改即可。
- * qrcode / crypto 留空 {} [] 时对应板块自动隐藏。
- */
 const developers = [
   {
     name: "coolzyd",
-    role: "",
+    role: "DEVELOPER / 01",
     avatar: "assets/developers/coolzyd.jpg",
     qrcode: {
       wechat: "assets/qrcode/coolzyd/wechat.png",
@@ -18,7 +13,7 @@ const developers = [
   },
   {
     name: "mczihan",
-    role: "",
+    role: "DEVELOPER / 02",
     avatar: "assets/developers/mczihan.jpg",
     qrcode: {},
     crypto: [
@@ -38,107 +33,136 @@ const developers = [
   },
 ];
 
+const params = new URLSearchParams(location.search);
+const embedded = params.get("embed") === "1";
+let requestedTheme = params.get("theme");
+const THEME_KEY = "donate-theme";
+const themeToggle = document.getElementById("theme-toggle");
 const container = document.getElementById("developers");
+const modal = document.getElementById("qr-modal");
+const modalTitle = document.getElementById("modal-title");
+const modalImage = document.getElementById("modal-img");
+const modalTip = document.getElementById("modal-tip");
+const modalClose = modal.querySelector(".modal-close");
+let lastFocused = null;
 
-/* 主题：auto(跟随系统) -> light -> dark 循环，记忆在 localStorage */
-const THEME_KEY = "theme";
-const THEME_LABELS = { auto: "主题：自动", light: "主题：浅色", dark: "主题：深色" };
+if (embedded) document.body.classList.add("embedded");
 
 function getTheme() {
-  const t = localStorage.getItem(THEME_KEY);
-  return THEME_LABELS[t] ? t : "auto";
+  if (requestedTheme === "light" || requestedTheme === "dark") return requestedTheme;
+  const stored = localStorage.getItem(THEME_KEY);
+  return stored === "light" || stored === "dark" ? stored : "light";
 }
 
 function applyTheme() {
-  const t = getTheme();
-  if (t === "auto") {
-    delete document.documentElement.dataset.theme;
-  } else {
-    document.documentElement.dataset.theme = t;
-  }
-  document.getElementById("theme-toggle").textContent = THEME_LABELS[t];
+  const theme = getTheme();
+  document.documentElement.dataset.theme = theme;
+  themeToggle.textContent = theme === "light" ? "☾" : "☀";
+  themeToggle.title = theme === "light" ? "切换到深色主题" : "切换到浅色主题";
+  document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f4f2ec" : "#141511";
 }
 
-function cycleTheme() {
-  const order = ["auto", "light", "dark"];
-  const next = order[(order.indexOf(getTheme()) + 1) % order.length];
+themeToggle.addEventListener("click", () => {
+  const next = getTheme() === "light" ? "dark" : "light";
   localStorage.setItem(THEME_KEY, next);
+  params.delete("theme");
+  requestedTheme = null;
   applyTheme();
-}
-
-applyTheme();
+});
 
 function render() {
-  container.innerHTML = developers
-    .map(
-      (dev, i) => `
-    <section class="card">
-      <div class="card-header">
-        <img class="avatar" src="${dev.avatar}" alt="${dev.name}"
-             onerror="this.src='https://api.dicebear.com/9.x/identicon/svg?seed=${i}'" />
-        <div>
-          <h2>${dev.name}</h2>
-          ${dev.role ? `<span class="role">${dev.role}</span>` : ""}
+  container.innerHTML = developers.map((dev, index) => {
+    const qrEntries = Object.entries(dev.qrcode || {});
+    const qrLabels = { wechat: "微信支付", alipay: "支付宝" };
+    return `
+      <section class="card">
+        <div class="card-header">
+          <img class="avatar" src="${dev.avatar}" alt="${dev.name}" />
+          <div class="dev-meta"><h2>${dev.name}</h2><span class="role">${dev.role}</span></div>
+          <span class="dev-index">0${index + 1}</span>
         </div>
-      </div>
-
-      ${
-        Object.keys(dev.qrcode || {}).length
-          ? `<div class="section">
-              <h3>扫码捐赠</h3>
-              <div class="qr-buttons">
-                ${dev.qrcode.wechat ? `<button class="btn wechat" onclick="showQr(${i}, 'wechat')">微信支付</button>` : ""}
-                ${dev.qrcode.alipay ? `<button class="btn alipay" onclick="showQr(${i}, 'alipay')">支付宝</button>` : ""}
-              </div>
-            </div>`
-          : ""
-      }
-
-      ${
-        dev.crypto && dev.crypto.length
-          ? `<div class="section">
-              <h3>加密货币转账</h3>
-              ${dev.crypto
-                .map(
-                  (c) => `
-                <div class="crypto-item">
-                  <span class="chain">${c.chain}</span>
-                  <code class="address">${c.address}</code>
-                  <button class="btn copy" onclick="copyAddress(this, '${c.address}')">复制</button>
-                </div>`
-                )
-                .join("")}
-            </div>`
-          : ""
-      }
-    </section>`
-    )
-    .join("");
+        ${qrEntries.length ? `
+          <div class="section">
+            <h3>扫码捐赠</h3>
+            <div class="qr-buttons">
+              ${qrEntries.map(([type]) => `<button class="btn ${type}" type="button" data-qr="${index}" data-type="${type}">${qrLabels[type] || type}</button>`).join("")}
+            </div>
+          </div>` : ""}
+        ${dev.crypto?.length ? `
+          <div class="section">
+            <h3>加密货币转账</h3>
+            ${dev.crypto.map(item => `
+              <div class="crypto-item">
+                <span class="chain">${item.chain}</span>
+                <code class="address">${item.address}</code>
+                <button class="btn copy" type="button" data-address="${item.address}">复制</button>
+              </div>`).join("")}
+          </div>` : ""}
+      </section>`;
+  }).join("");
 }
 
-function showQr(index, type) {
+function openModal(index, type) {
   const dev = developers[index];
   const label = type === "wechat" ? "微信支付" : "支付宝";
-  document.getElementById("modal-title").textContent = `${dev.name} - ${label}`;
-  document.getElementById("modal-img").src = dev.qrcode[type];
-  document.getElementById("modal-tip").textContent =
-    type === "wechat" ? "请使用微信扫一扫" : "请使用支付宝扫一扫";
-  document.getElementById("qr-modal").classList.remove("hidden");
+  lastFocused = document.activeElement;
+  modalTitle.textContent = `${dev.name} · ${label}`;
+  modalImage.src = dev.qrcode[type];
+  modalImage.alt = `${dev.name} ${label}二维码`;
+  modalTip.textContent = type === "wechat" ? "请使用微信扫一扫" : "请使用支付宝扫一扫";
+  modal.classList.remove("hidden");
+  modalClose.focus();
 }
 
 function closeModal() {
-  document.getElementById("qr-modal").classList.add("hidden");
+  modal.classList.add("hidden");
+  modalImage.removeAttribute("src");
+  lastFocused?.focus();
 }
 
-function copyAddress(btn, address) {
-  navigator.clipboard.writeText(address).then(() => {
-    btn.textContent = "已复制";
-    setTimeout(() => (btn.textContent = "复制"), 1500);
-  });
+async function copyAddress(button, address) {
+  try {
+    await navigator.clipboard.writeText(address);
+  } catch {
+    const input = document.createElement("textarea");
+    input.value = address;
+    input.style.position = "fixed";
+    input.style.opacity = "0";
+    document.body.appendChild(input);
+    input.select();
+    document.execCommand("copy");
+    input.remove();
+  }
+  button.textContent = "已复制";
+  window.setTimeout(() => { button.textContent = "复制"; }, 1600);
 }
 
-document.getElementById("qr-modal").addEventListener("click", (e) => {
-  if (e.target.id === "qr-modal") closeModal();
+container.addEventListener("click", event => {
+  const qrButton = event.target.closest("[data-qr]");
+  const copyButton = event.target.closest("[data-address]");
+  if (qrButton) openModal(Number(qrButton.dataset.qr), qrButton.dataset.type);
+  if (copyButton) copyAddress(copyButton, copyButton.dataset.address);
 });
 
+modalClose.addEventListener("click", closeModal);
+modal.addEventListener("click", event => { if (event.target === modal) closeModal(); });
+document.addEventListener("keydown", event => { if (event.key === "Escape" && !modal.classList.contains("hidden")) closeModal(); });
+
+function notifyHeight() {
+  if (!embedded) return;
+  const height = Math.ceil(document.body.scrollHeight);
+  parent.postMessage({ type: "donate-resize", height }, "*");
+}
+
+if (embedded) {
+  new ResizeObserver(notifyHeight).observe(document.body);
+  window.addEventListener("load", notifyHeight);
+  window.addEventListener("message", event => {
+    if (event.data?.type === "donate-request-height") notifyHeight();
+  });
+  document.fonts?.ready.then(notifyHeight);
+}
+
+applyTheme();
 render();
+requestAnimationFrame(notifyHeight);

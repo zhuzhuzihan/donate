@@ -1,36 +1,42 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>捐赠支持 | Donate</title>
-  <link rel="stylesheet" href="css/style.css" />
-</head>
-<body>
-  <button id="theme-toggle" class="theme-toggle" onclick="cycleTheme()" title="切换主题"></button>
-  <header class="header">
-    <h1>感谢支持 ❤ 捐赠页面</h1>
-    <p class="subtitle">如果我们的项目对你有帮助，欢迎请开发者喝杯咖啡</p>
-  </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f2ec" />
+    <meta name="description" content="支持 coolzyd 与 mczihan 的开源项目。可通过微信、支付宝或加密货币捐赠。" />
+    <title>支持开源 — zihan~</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <button id="theme-toggle" class="theme-toggle" type="button" title="切换主题" aria-label="切换主题"></button>
 
-  <main id="developers" class="container">
-    <!-- 开发者卡片由 js/app.js 动态渲染 -->
-  </main>
+    <header class="hero" id="page-hero">
+      <div class="hero-inner">
+        <span class="eyebrow"><i></i> SUPPORT THE CRAFT</span>
+        <h1>让好奇心<br /><span>继续生长。</span></h1>
+        <p>如果这些项目为你节省了时间、解决了问题，<br />欢迎请开发者喝杯咖啡。每一份支持都会变成下一次更新。</p>
+        <div class="hero-note"><span>THANK YOU</span><b>谢谢你的支持 ↗</b></div>
+      </div>
+    </header>
 
-  <footer class="footer">
-    <p>&copy; 2026 Donation Page · 感谢每一份支持</p>
-  </footer>
+    <main id="developers" class="container" aria-label="开发者捐赠方式"></main>
 
-  <!-- 弹窗：显示二维码 -->
-  <div id="qr-modal" class="modal hidden">
-    <div class="modal-content">
-      <button class="modal-close" onclick="closeModal()">&times;</button>
-      <h2 id="modal-title"></h2>
-      <img id="modal-img" src="" alt="二维码" />
-      <p id="modal-tip"></p>
+    <footer class="footer" id="page-footer">
+      <span>MADE WITH CURIOSITY</span>
+      <p>捐赠完全自愿，感谢每一份支持。</p>
+    </footer>
+
+    <div id="qr-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-content">
+        <button class="modal-close" type="button" aria-label="关闭二维码">&times;</button>
+        <span class="modal-kicker">SCAN TO DONATE</span>
+        <h2 id="modal-title"></h2>
+        <div class="qr-frame"><img id="modal-img" src="" alt="捐赠二维码" /></div>
+        <p id="modal-tip"></p>
+      </div>
     </div>
-  </div>
 
-  <script src="js/app.js"></script>
-</body>
+    <script src="js/app.js"></script>
+  </body>
 </html>
